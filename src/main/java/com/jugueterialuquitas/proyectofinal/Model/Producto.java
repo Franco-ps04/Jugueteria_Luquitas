@@ -24,28 +24,22 @@ public class Producto {
     @Column(name = "stock_actual", nullable = false)
     private Integer stockActual;
 
-    @Column(name = "imagen_url")
-    private String imagenUrl;
+    @Lob
+    @Column(name = "imagen")
+    private byte[] imagen;
+
+    @Column(name = "imagen_tipo", length = 50)
+    private String imagenTipo;
 
     @ManyToOne
     @JoinColumn(name = "t_categoria_id_categoria", nullable = false)
     private Categoria categoria;
 
-    
+    // ===== Constructores =====
     public Producto() {
     }
 
-    public Producto(String nombreJuguete, String descripcionPedagogica, BigDecimal precio,
-                     Integer stockActual, String imagenUrl, Categoria categoria) {
-        this.nombreJuguete = nombreJuguete;
-        this.descripcionPedagogica = descripcionPedagogica;
-        this.precio = precio;
-        this.stockActual = stockActual;
-        this.imagenUrl = imagenUrl;
-        this.categoria = categoria;
-    }
-
-    
+    // ===== Getters y Setters =====
     public Integer getIdProducto() {
         return idProducto;
     }
@@ -86,12 +80,20 @@ public class Producto {
         this.stockActual = stockActual;
     }
 
-    public String getImagenUrl() {
-        return imagenUrl;
+    public byte[] getImagen() {
+        return imagen;
     }
 
-    public void setImagenUrl(String imagenUrl) {
-        this.imagenUrl = imagenUrl;
+    public void setImagen(byte[] imagen) {
+        this.imagen = imagen;
+    }
+
+    public String getImagenTipo() {
+        return imagenTipo;
+    }
+
+    public void setImagenTipo(String imagenTipo) {
+        this.imagenTipo = imagenTipo;
     }
 
     public Categoria getCategoria() {
@@ -100,15 +102,5 @@ public class Producto {
 
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
-    }
-
-    @Override
-    public String toString() {
-        return "Producto{" +
-                "idProducto=" + idProducto +
-                ", nombreJuguete='" + nombreJuguete + '\'' +
-                ", precio=" + precio +
-                ", stockActual=" + stockActual +
-                '}';
     }
 }

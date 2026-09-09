@@ -2,9 +2,10 @@ package com.jugueterialuquitas.proyectofinal.Controller;
 
 import com.jugueterialuquitas.proyectofinal.Model.Producto;
 import com.jugueterialuquitas.proyectofinal.Service.ProductoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 
 import java.util.List;
 
@@ -12,11 +13,8 @@ import java.util.List;
 @RequestMapping("/api/productos")
 public class ProductoRestController {
 
-    private final ProductoService productoService;
-
-    public ProductoRestController(ProductoService productoService) {
-        this.productoService = productoService;
-    }
+    @Autowired
+    private ProductoService productoService;
 
     @GetMapping
     public List<Producto> listar() {
@@ -24,9 +22,20 @@ public class ProductoRestController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Producto> obtener(@PathVariable Integer id) {
+    public ResponseEntity<Producto> obtener(@PathVariable("id") Integer id) {
         Producto producto = productoService.buscarPorId(id);
         return producto != null ? ResponseEntity.ok(producto) : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/{id}/imagen")
+    public ResponseEntity<byte[]> obtenerImagen(@PathVariable("id") Integer id) {
+        Producto producto = productoService.buscarPorId(id);
+        if (producto == null || producto.getImagen() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(producto.getImagenTipo()))
+                .body(producto.getImagen());
     }
 
     @PostMapping
@@ -35,7 +44,7 @@ public class ProductoRestController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizar(@PathVariable Integer id, @RequestBody Producto datos) {
+    public ResponseEntity<Producto> actualizar(@PathVariable("id") Integer id, @RequestBody Producto datos) {
         Producto producto = productoService.buscarPorId(id);
         if (producto == null) return ResponseEntity.notFound().build();
 
@@ -43,14 +52,15 @@ public class ProductoRestController {
         producto.setDescripcionPedagogica(datos.getDescripcionPedagogica());
         producto.setPrecio(datos.getPrecio());
         producto.setStockActual(datos.getStockActual());
-        producto.setImagenUrl(datos.getImagenUrl());
+        producto.setImagen(datos.getImagen());
+        producto.setImagenTipo(datos.getImagenTipo());
         producto.setCategoria(datos.getCategoria());
 
         return ResponseEntity.ok(productoService.guardar(producto));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
+    public ResponseEntity<Void> eliminar(@PathVariable("id") Integer id) {
         productoService.eliminar(id);
         return ResponseEntity.noContent().build();
     }
