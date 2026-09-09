@@ -105,3 +105,52 @@ footer {
     background: #333;
     color: white;
 }
+/* Estado del usuario autenticado en el navbar */
+.nav-user-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.nav-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .18);
+}
+
+.nav-logout-form {
+    margin: 0;
+}
+
+.nav-logout {
+    border: 1px solid rgba(255, 255, 255, .75);
+    background: transparent;
+    color: #fff;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nav-logout:hover {
+    background: rgba(255, 255, 255, .16);
+}
+
+@media (max-width: 720px) {
+    .nav-user-item {
+        gap: 6px;
+    }
+
+    .nav-user {
+        padding: 6px 9px;
+    }
+
+    .nav-logout {
+        padding: 6px 9px;
+    }
+}

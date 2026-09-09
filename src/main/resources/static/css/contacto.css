@@ -1,0 +1,124 @@
+.contact-hero {
+    text-align: center;
+    padding: 38px 20px 32px;
+    background: linear-gradient(135deg, #ffe066, #ff922b);
+    color: #fff;
+}
+
+.contact-hero p {
+    font-size: .95rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.contact-hero h1 {
+    font-size: 2.3rem;
+}
+
+.contact-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 20px 48px;
+    display: grid;
+    grid-template-columns: .85fr 1.15fr;
+    gap: 24px;
+}
+
+.contact-info,
+.contact-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+}
+
+.contact-info {
+    background: linear-gradient(135deg, #ff6868, #ff922b);
+    color: #fff;
+}
+
+.contact-info h2,
+.contact-card h2 {
+    margin-bottom: 22px;
+}
+
+.contact-item {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .35);
+}
+
+.contact-item:last-child {
+    border-bottom: 0;
+}
+
+.contact-item span {
+    font-size: 1.2rem;
+}
+
+.contact-item strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.contact-item p {
+    font-size: .9rem;
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.contact-form label {
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    border: 1px solid #d8d8d8;
+    border-radius: 9px;
+    padding: 11px 12px;
+    font: inherit;
+    outline: none;
+}
+
+.contact-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+    border-color: #ff6b6b;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, .12);
+}
+
+.contact-form small {
+    color: #888;
+}
+
+.contact-form button {
+    border: 0;
+    background: #ff6b6b;
+    color: #fff;
+    border-radius: 9px;
+    padding: 12px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+    .contact-page {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-hero h1 {
+        font-size: 2rem;
+    }
+}

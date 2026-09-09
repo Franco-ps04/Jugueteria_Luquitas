@@ -14,7 +14,13 @@
             <li><a th:href="@{/}">Inicio</a></li>
             <li><a th:href="@{/productos}">Productos</a></li>
             <li><a th:href="@{/contactos}">Contactos</a></li>
-            <li><a th:href="@{/login}">Login</a></li>
+            <li th:if="${!usuarioAutenticado}"><a th:href="@{/login}">Login</a></li>
+            <li th:if="${usuarioAutenticado}" class="nav-user-item">
+                <span class="nav-user">👤 Hola, <strong th:text="${usuarioActual}">usuario</strong></span>
+                <form th:action="@{/logout}" method="post" class="nav-logout-form">
+                    <button type="submit" class="nav-logout">Salir</button>
+                </form>
+            </li>
         </ul>
     </nav>
 

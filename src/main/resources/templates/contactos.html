@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contactos - Juguetería Luquitas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/contacto.css}">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">🧸 Juguetería Luquitas</div>
+        <ul>
+            <li><a th:href="@{/}">Inicio</a></li>
+            <li><a th:href="@{/productos}">Productos</a></li>
+            <li><a th:href="@{/contactos}">Contactos</a></li>
+            <li th:if="${!usuarioAutenticado}"><a th:href="@{/login}">Login</a></li>
+            <li th:if="${usuarioAutenticado}" class="nav-user-item">
+                <span class="nav-user">👤 Hola, <strong th:text="${usuarioActual}">usuario</strong></span>
+                <form th:action="@{/logout}" method="post" class="nav-logout-form">
+                    <button type="submit" class="nav-logout">Salir</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+
+    <header class="contact-hero">
+        <p>Estamos para ayudarte</p>
+        <h1>Contáctanos 💬</h1>
+    </header>
+
+    <main class="contact-page">
+        <section class="contact-info">
+            <h2>Información de contacto</h2>
+            <div class="contact-item"><span>📍</span>
+                <div><strong>Dirección</strong>
+                    <p>Av. Los Juguetes 456, Lima</p>
+                </div>
+            </div>
+            <div class="contact-item"><span>📞</span>
+                <div><strong>Teléfono</strong>
+                    <p>+51 987 654 321</p>
+                </div>
+            </div>
+            <div class="contact-item"><span>✉️</span>
+                <div><strong>Correo</strong>
+                    <p>hola@jugueterialuquitas.pe</p>
+                </div>
+            </div>
+            <div class="contact-item"><span>🕘</span>
+                <div><strong>Horario</strong>
+                    <p>Lunes a sábado: 9:00 a. m. - 7:00 p. m.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-card">
+            <h2>Envíanos un mensaje</h2>
+            <div class="contact-form">
+                <label for="nombre-contacto">Nombre completo</label>
+                <input id="nombre-contacto" type="text" placeholder="Juan Pérez">
+
+                <label for="correo-contacto">Correo electrónico</label>
+                <input id="correo-contacto" type="email" placeholder="juan@correo.com">
+
+                <label for="asunto-contacto">Asunto</label>
+                <input id="asunto-contacto" type="text" placeholder="¿En qué podemos ayudarte?">
+
+                <label for="mensaje-contacto">Mensaje</label>
+                <textarea id="mensaje-contacto" maxlength="275" placeholder="Escribe tu mensaje aquí..."></textarea>
+                <small>Máximo 275 caracteres.</small>
+
+                <button type="button">✉️ Enviar mensaje</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Juguetería Luquitas. Todos los derechos reservados.</p>
+    </footer>
+</body>
+
+</html>

@@ -1,0 +1,151 @@
+.auth-page {
+    min-height: calc(100vh - 76px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px;
+    background: linear-gradient(135deg, #fff4d6 0%, #ffe2c8 100%);
+}
+
+.auth-card {
+    width: min(460px, 100%);
+    background: #fff;
+    border-radius: 18px;
+    padding: 34px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .10);
+    text-align: left;
+}
+
+.auth-card-register {
+    width: min(620px, 100%);
+}
+
+.auth-icon,
+.auth-kicker,
+.auth-card h1,
+.auth-subtitle {
+    text-align: center;
+}
+
+.auth-icon {
+    font-size: 2.4rem;
+    margin-bottom: 4px;
+}
+
+.auth-kicker {
+    color: #ff6b6b;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.auth-card h1 {
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.auth-subtitle {
+    color: #666;
+    margin-bottom: 22px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.auth-form label {
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.auth-form input {
+    width: 100%;
+    border: 1px solid #d8d8d8;
+    border-radius: 10px;
+    padding: 12px 13px;
+    font: inherit;
+    outline: none;
+}
+
+.auth-form input:focus {
+    border-color: #ff6b6b;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, .12);
+}
+
+.auth-form button {
+    border: none;
+    background: #ff6b6b;
+    color: #fff;
+    border-radius: 10px;
+    padding: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+}
+
+.auth-form button:hover {
+    opacity: .92;
+}
+
+.auth-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.auth-grid>div {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-alert {
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 15px;
+    font-size: .94rem;
+}
+
+.auth-alert-error {
+    background: #ffe8e8;
+    color: #b42318;
+}
+
+.auth-alert-ok {
+    background: #e8f7ed;
+    color: #18794e;
+}
+
+.auth-footer-text,
+.auth-back {
+    text-align: center;
+    margin-top: 18px;
+    color: #666;
+}
+
+.auth-footer-text a,
+.auth-back {
+    color: #ff6b6b;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-back {
+    display: block;
+    margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+    .auth-page {
+        padding: 28px 14px;
+    }
+
+    .auth-card {
+        padding: 24px 18px;
+    }
+
+    .auth-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
