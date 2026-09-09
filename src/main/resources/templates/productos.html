@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Juguetería Luquitas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">🧸 Juguetería Luquitas</div>
+        <ul>
+            <li><a th:href="@{/}">Inicio</a></li>
+            <li><a th:href="@{/productos}">Productos</a></li>
+            <li><a th:href="@{/contactos}">Contactos</a></li>
+            <li><a th:href="@{/login}">Login</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <h1>Nuestros Juguetes</h1>
+    </section>
+
+    <section class="features" id="lista-productos">
+        <!-- Las tarjetas se insertan aquí con JS -->
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Juguetería Luquitas. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        fetch('/api/productos')
+            .then(res => res.json())
+            .then(productos => {
+                const contenedor = document.getElementById('lista-productos');
+                productos.forEach(p => {
+                    contenedor.innerHTML += `
+                        <div class="feature-card">
+                            <img src="${p.imagenUrl ?? ''}" alt="${p.nombreJuguete}" width="150"
+                                 onerror="this.style.display='none'">
+                            <h3>${p.nombreJuguete}</h3>
+                            <p>${p.descripcionPedagogica}</p>
+                            <p><strong>S/ ${p.precio}</strong></p>
+                            <p>Stock: ${p.stockActual}</p>
+                            <p><em>${p.categoria?.nombreCategoria ?? ''}</em></p>
+                        </div>
+                    `;
+                });
+            })
+            .catch(err => console.error('Error al cargar productos:', err));
+    </script>
+
+</body>
+</html>
