@@ -22,7 +22,7 @@ public class RegistroController {
         return "registrar";
     }
 
-    @PostMapping("/registrar")
+    @PostMapping
     public String procesarRegistro(
             @RequestParam("nombre") String nombre,
             @RequestParam("apellido") String apellido,
