@@ -1,67 +1,81 @@
 package com.jugueterialuquitas.proyectofinal.Controller;
 
-import com.jugueterialuquitas.proyectofinal.Model.Producto;
-import com.jugueterialuquitas.proyectofinal.Service.ProductoService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
+import java.math.BigDecimal;
+import java.util.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import com.jugueterialuquitas.proyectofinal.Model.*;
+import com.jugueterialuquitas.proyectofinal.Service.ProductoService;
 
 @RestController
 @RequestMapping("/api/productos")
 public class ProductoRestController {
+    private final ProductoService s;
 
-    @Autowired
-    private ProductoService productoService;
+    public ProductoRestController(ProductoService s) {
+        this.s = s;
+    }
+
+    public record ProductoResumen(Integer idProducto, String nombreJuguete, String descripcionPedagogica,
+            BigDecimal precio, Integer stockActual, String imagenUrl, Categoria categoria) {
+    }
+
+    private ProductoResumen r(Producto p) {
+        return new ProductoResumen(p.getIdProducto(), p.getNombreJuguete(), p.getDescripcionPedagogica(), p.getPrecio(),
+                p.getStockActual(), p.getImagenUrl(), p.getCategoria());
+    }
 
     @GetMapping
-    public List<Producto> listar() {
-        return productoService.listarTodos();
+    public List<ProductoResumen> listar() {
+        return s.listarTodos().stream().map(this::r).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Producto> obtener(@PathVariable("id") Integer id) {
-        Producto producto = productoService.buscarPorId(id);
-        return producto != null ? ResponseEntity.ok(producto) : ResponseEntity.notFound().build();
+    public ResponseEntity<ProductoResumen> obtener(@PathVariable(value = "id") Integer id) {
+        Producto p = s.buscarPorId(id);
+        return p == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(r(p));
     }
 
-    @GetMapping("/{id}/imagen")
-    public ResponseEntity<byte[]> obtenerImagen(@PathVariable("id") Integer id) {
-        Producto producto = productoService.buscarPorId(id);
-        if (producto == null || producto.getImagen() == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(producto.getImagenTipo()))
-                .body(producto.getImagen());
+    @GetMapping("/categoria/{idCategoria}")
+    public List<ProductoResumen> listarPorCategoria(@PathVariable(value = "idCategoria") Integer idCategoria) {
+        return s.listarPorCategoria(idCategoria).stream().map(this::r).toList();
     }
 
     @PostMapping
-    public Producto crear(@RequestBody Producto producto) {
-        return productoService.guardar(producto);
+    public ResponseEntity<?> crear(@RequestBody Producto p) {
+        try {
+            return ResponseEntity.ok(r(s.guardar(p)));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizar(@PathVariable("id") Integer id, @RequestBody Producto datos) {
-        Producto producto = productoService.buscarPorId(id);
-        if (producto == null) return ResponseEntity.notFound().build();
-
-        producto.setNombreJuguete(datos.getNombreJuguete());
-        producto.setDescripcionPedagogica(datos.getDescripcionPedagogica());
-        producto.setPrecio(datos.getPrecio());
-        producto.setStockActual(datos.getStockActual());
-        producto.setImagen(datos.getImagen());
-        producto.setImagenTipo(datos.getImagenTipo());
-        producto.setCategoria(datos.getCategoria());
-
-        return ResponseEntity.ok(productoService.guardar(producto));
+    public ResponseEntity<?> actualizar(@PathVariable(value = "id") Integer id, @RequestBody Producto d) {
+        Producto p = s.buscarPorId(id);
+        if (p == null)
+            return ResponseEntity.notFound().build();
+        p.setNombreJuguete(d.getNombreJuguete());
+        p.setDescripcionPedagogica(d.getDescripcionPedagogica());
+        p.setPrecio(d.getPrecio());
+        p.setStockActual(d.getStockActual());
+        p.setImagenUrl(d.getImagenUrl());
+        p.setCategoria(d.getCategoria());
+        try {
+            return ResponseEntity.ok(r(s.guardar(p)));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable("id") Integer id) {
-        productoService.eliminar(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> eliminar(@PathVariable(value = "id") Integer id) {
+        try {
+            s.eliminar(id);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(409)
+                    .body("No se puede eliminar el producto porque tiene movimientos o pedidos relacionados.");
+        }
     }
 }

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark site-navbar">
+        <div class="container">
+            <a class="navbar-brand site-brand" th:href="@{/}"><span class="brand-toy">🧸</span><span>Juguetería
+                    <b>Luquitas</b></span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/}">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/productos}">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/contactos}">Contactos</a></li>
+                    <li class="nav-item" th:if="${usuarioRol == 'ADMINISTRADOR'}">
+                        <a class="nav-link nav-admin-link" th:href="@{/admin}">⚙ Administración</a>
+                    </li>
+                    <li class="nav-item" th:if="${!usuarioAutenticado}"><a class="nav-link nav-login-link"
+                            th:href="@{/login}">Ingresar</a></li>
+                    <li th:if="${usuarioAutenticado}" class="nav-item nav-user-item">
+                        <span class="nav-user">👤 Hola, <strong th:text="${usuarioActual}">usuario</strong></span>
+                        <form th:action="@{/logout}" method="post" class="nav-logout-form">
+                            <button type="submit" class="nav-logout">Salir</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <footer th:fragment="footer">
+        <p>&copy; 2026 Juguetería Luquitas. Todos los derechos reservados.</p>
+    </footer>
+
+</body>
+
+</html>

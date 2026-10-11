@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <aside th:fragment="sidebar(activo)" class="admin-sidebar">
+        <div class="admin-brand">
+            <span class="admin-brand-icon">🧸</span>
+            <span>Luquitas<small>Panel administrativo</small></span>
+        </div>
+        <div class="admin-nav-label">Gestión</div>
+        <nav class="admin-nav">
+            <a th:href="@{/admin/dashboard}" th:classappend="${activo == 'dashboard'} ? 'active' : ''"><span
+                    class="nav-emoji">📊</span>Dashboard</a>
+            <a th:href="@{/admin/categorias}" th:classappend="${activo == 'categorias'} ? 'active' : ''"><span
+                    class="nav-emoji">🏷️</span>Categorías</a>
+            <a th:href="@{/admin/productos}" th:classappend="${activo == 'productos'} ? 'active' : ''"><span
+                    class="nav-emoji">🧸</span>Productos</a>
+            <a th:href="@{/admin/clientes}" th:classappend="${activo == 'clientes'} ? 'active' : ''"><span
+                    class="nav-emoji">👥</span>Clientes</a>
+        </nav>
+        <div class="admin-sidebar-bottom">
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div><strong th:text="${usuarioActual}">Admin</strong><small>Administrador</small></div>
+            </div>
+            <a th:href="@{/}" class="admin-btn-light" style="width:100%; margin-top:.25rem;">← Ver tienda</a>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="admin-logout">Cerrar sesión</button>
+            </form>
+        </div>
+    </aside>
+</body>
+
+</html>
