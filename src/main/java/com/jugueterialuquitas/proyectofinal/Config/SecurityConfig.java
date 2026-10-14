@@ -1,6 +1,7 @@
 package com.jugueterialuquitas.proyectofinal.Config;
 
 import org.springframework.context.annotation.*;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.*;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -10,7 +11,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.*;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import com.jugueterialuquitas.proyectofinal.Security.*;
 
 @Configuration
@@ -43,28 +46,64 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.authenticationProvider(authenticationProvider()).csrf(c -> c.disable()).authorizeHttpRequests(a -> a
-                .requestMatchers("/", "/productos", "/contactos", "/login", "/registrar", "/css/**", "/js/**",
-                        "/images/**", "/api/auth/login", "/error")
-                .permitAll().requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/categorias/**", "/api/productos/**").hasRole("ADMINISTRADOR")
-                .requestMatchers(HttpMethod.PUT, "/api/categorias/**", "/api/productos/**").hasRole("ADMINISTRADOR")
-                .requestMatchers(HttpMethod.DELETE, "/api/categorias/**", "/api/productos/**").hasRole("ADMINISTRADOR")
-                .requestMatchers(HttpMethod.GET, "/api/clientes/**", "/api/pedidos/**",
-                        "/api/movimientos-inventario/**")
-                .authenticated().requestMatchers(HttpMethod.POST, "/api/pedidos/**").authenticated()
-                .requestMatchers("/api/comprobantes/**").hasRole("ADMINISTRADOR").requestMatchers("/admin/**")
-                .hasRole("ADMINISTRADOR").anyRequest().authenticated())
+        LoginUrlAuthenticationEntryPoint webLoginEntryPoint = new LoginUrlAuthenticationEntryPoint("/login");
+        AccessDeniedHandlerImpl webAccessDeniedHandler = new AccessDeniedHandlerImpl();
+
+        http.authenticationProvider(authenticationProvider())
+                .csrf(c -> c.disable())
+                .authorizeHttpRequests(a -> a
+                        .requestMatchers("/", "/productos", "/contactos", "/login", "/registrar", "/css/**",
+                                "/js/**", "/images/**", "/api/auth/login", "/api/auth/registro", "/error")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/categorias/**", "/api/productos/**")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/categorias/**", "/api/productos/**")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/categorias/**", "/api/productos/**")
+                        .hasRole("ADMINISTRADOR")
+                        // Los datos personales de clientes son consultables solo por ADMINISTRADOR.
+                        // Evita que un CLIENTE pruebe IDs ajenos (o incluso su propio ID) en este endpoint.
+                        .requestMatchers(HttpMethod.GET, "/api/clientes/**").hasRole("ADMINISTRADOR")
+                        // Los clientes pueden consultar y crear pedidos propios; PedidoService valida la propiedad.
+                        .requestMatchers("/api/pedidos/**").authenticated()
+                        .requestMatchers("/api/comprobantes/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMINISTRADOR")
+                        .anyRequest().authenticated())
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((request, response, exception) -> {
+                            if (request.getRequestURI().startsWith("/api/")) {
+                                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                                response.setContentType("application/json;charset=UTF-8");
+                                response.getWriter().write("{\"error\":\"Se requiere un token Bearer válido.\"}");
+                            } else {
+                                webLoginEntryPoint.commence(request, response, exception);
+                            }
+                        })
+                        .accessDeniedHandler((request, response, exception) -> {
+                            if (request.getRequestURI().startsWith("/api/")) {
+                                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                response.setContentType("application/json;charset=UTF-8");
+                                response.getWriter()
+                                        .write("{\"error\":\"No tienes permisos para realizar esta operación.\"}");
+                            } else {
+                                webAccessDeniedHandler.handle(request, response, exception);
+                            }
+                        }))
                 .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
-                .formLogin(f -> f.loginPage("/login").loginProcessingUrl("/login").successHandler((req, res, auth) -> {
-                    boolean admin = auth.getAuthorities().stream()
-                            .anyMatch(x -> x.getAuthority().equals("ROLE_ADMINISTRADOR"));
-                    res.sendRedirect(admin ? "/admin/dashboard" : "/");
-                }).failureUrl("/login?error=true").usernameParameter("correo").passwordParameter("contrasena")
+                .formLogin(f -> f.loginPage("/login").loginProcessingUrl("/login")
+                        .successHandler((req, res, auth) -> {
+                            boolean admin = auth.getAuthorities().stream()
+                                    .anyMatch(x -> x.getAuthority().equals("ROLE_ADMINISTRADOR"));
+                            res.sendRedirect(admin ? "/admin/dashboard" : "/");
+                        })
+                        .failureUrl("/login?error=true")
+                        .usernameParameter("correo")
+                        .passwordParameter("contrasena")
                         .permitAll())
-                .logout(l -> l.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID").permitAll());
+                .logout(l -> l.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true")
+                        .invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll());
         return http.build();
     }
 }

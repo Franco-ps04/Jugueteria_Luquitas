@@ -4,15 +4,27 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.jugueterialuquitas.proyectofinal.Model.Categoria;
+import com.jugueterialuquitas.proyectofinal.Model.Producto;
 import com.jugueterialuquitas.proyectofinal.Service.*;
 
 @RestController
 @RequestMapping("/api/categorias")
 public class CategoriaRestController {
     private final CategoriaService s;
+    private final ProductoService productos;
 
-    public CategoriaRestController(CategoriaService s) {
+    public CategoriaRestController(CategoriaService s, ProductoService productos) {
         this.s = s;
+        this.productos = productos;
+    }
+
+    public record ProductoRelacionadoResponse(Integer idProducto, String nombreJuguete,
+            String descripcionPedagogica, java.math.BigDecimal precio, Integer stockActual,
+            String imagenUrl) {
+    }
+
+    public record CategoriaProductosResponse(Integer idCategoria, String nombreCategoria,
+            String descripcionCategoria, List<ProductoRelacionadoResponse> productos) {
     }
 
     @GetMapping
@@ -21,9 +33,27 @@ public class CategoriaRestController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Categoria> obtener(@PathVariable(value = "id") Integer id) {
+    public ResponseEntity<Categoria> obtener(@PathVariable("id") Integer id) {
         Categoria c = s.buscar(id);
         return c == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(c);
+    }
+
+    @GetMapping("/{id}/productos")
+    public ResponseEntity<CategoriaProductosResponse> listarProductosDeCategoria(@PathVariable("id") Integer id) {
+        Categoria categoria = s.buscar(id);
+        if (categoria == null) {
+            return ResponseEntity.notFound().build();
+        }
+        List<ProductoRelacionadoResponse> lista = productos.listarPorCategoria(id).stream()
+                .map(this::resumenProducto)
+                .toList();
+        return ResponseEntity.ok(new CategoriaProductosResponse(categoria.getIdCategoria(),
+                categoria.getNombreCategoria(), categoria.getDescripcionCategoria(), lista));
+    }
+
+    private ProductoRelacionadoResponse resumenProducto(Producto p) {
+        return new ProductoRelacionadoResponse(p.getIdProducto(), p.getNombreJuguete(),
+                p.getDescripcionPedagogica(), p.getPrecio(), p.getStockActual(), p.getImagenUrl());
     }
 
     @PostMapping
@@ -36,7 +66,7 @@ public class CategoriaRestController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizar(@PathVariable(value = "id") Integer id, @RequestBody Categoria d) {
+    public ResponseEntity<?> actualizar(@PathVariable("id") Integer id, @RequestBody Categoria d) {
         Categoria c = s.buscar(id);
         if (c == null)
             return ResponseEntity.notFound().build();
@@ -49,7 +79,7 @@ public class CategoriaRestController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminar(@PathVariable(value = "id") Integer id) {
+    public ResponseEntity<?> eliminar(@PathVariable("id") Integer id) {
         try {
             s.eliminar(id);
             return ResponseEntity.noContent().build();

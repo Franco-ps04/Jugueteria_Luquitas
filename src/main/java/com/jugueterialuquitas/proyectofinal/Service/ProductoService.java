@@ -2,6 +2,8 @@ package com.jugueterialuquitas.proyectofinal.Service;
 
 import java.util.*;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import com.jugueterialuquitas.proyectofinal.Model.*;
 import com.jugueterialuquitas.proyectofinal.Repository.*;
@@ -51,6 +53,17 @@ public class ProductoService {
         p.setNombreJuguete(p.getNombreJuguete().trim());
         p.setDescripcionPedagogica(p.getDescripcionPedagogica().trim());
         return productoRepository.save(p);
+    }
+
+    /** Actualiza únicamente la relación entre un producto existente y una categoría existente. */
+    @Transactional
+    public Producto cambiarCategoria(Integer idProducto, Integer idCategoria) {
+        Producto producto = productoRepository.findById(idProducto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El producto no existe."));
+        Categoria categoria = categoriaRepository.findById(idCategoria)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría no existe."));
+        producto.setCategoria(categoria);
+        return productoRepository.save(producto);
     }
 
     @Transactional

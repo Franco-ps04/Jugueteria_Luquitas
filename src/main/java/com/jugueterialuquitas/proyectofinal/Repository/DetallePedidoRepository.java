@@ -6,6 +6,5 @@ import com.jugueterialuquitas.proyectofinal.Model.DetallePedido;
 
 public interface DetallePedidoRepository extends JpaRepository<DetallePedido, Integer> {
     List<DetallePedido> findByPedido_Id(Integer idPedido);
-
     List<DetallePedido> findByProducto_IdProducto(Integer idProducto);
 }

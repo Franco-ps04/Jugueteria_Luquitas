@@ -21,13 +21,24 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String h = request.getHeader("Authorization");
-        if (h != null && h.startsWith("Bearer ")) {
-            String token = h.substring(7);
-            if (jwt.esValido(token)) {
-                String correo = jwt.extraerCorreo(token), rol = jwt.extraerRol(token);
-                SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(correo,
-                        null, List.of(new SimpleGrantedAuthority("ROLE_" + rol))));
+        String header = request.getHeader("Authorization");
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        boolean apiRequest = path.startsWith("/api/");
+
+        if (apiRequest) {
+            SecurityContextHolder.clearContext();
+        }
+
+        if (header != null && header.startsWith("Bearer ")) {
+            String token = header.substring(7).trim();
+            if (!token.isEmpty() && jwt.esValido(token)) {
+                String correo = jwt.extraerCorreo(token);
+                String rol = jwt.extraerRol(token);
+                SecurityContextHolder.getContext().setAuthentication(
+                        new UsernamePasswordAuthenticationToken(correo, null,
+                                List.of(new SimpleGrantedAuthority("ROLE_" + rol))));
+            } else if (apiRequest) {
+                SecurityContextHolder.clearContext();
             }
         }
         chain.doFilter(request, response);
