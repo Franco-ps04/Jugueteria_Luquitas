@@ -9,6 +9,6 @@ public class AdminSeeder {
     @Bean
     CommandLineRunner crearAdmin(UsuarioService s) {
         return args -> s.registrarAdministrador(
-                "Admin", "Luquitas", "admin@luquitas.pe", "Admin123.");
+                "Admin", "Luquitas", "luquitas@gmail.com", "PizzaPlanet");
     }
 }

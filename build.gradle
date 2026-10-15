@@ -25,6 +25,7 @@ dependencies {
 	runtimeOnly 'com.mysql:mysql-connector-j'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation 'org.mockito:mockito-junit-jupiter' // TDD: pruebas unitarias con Mockito
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'//está para la conexión con la base de datos
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test' //acompañamiento para pruebas de JPA
 	// Generación y validación de JWT
