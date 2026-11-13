@@ -3,17 +3,31 @@ package com.jugueterialuquitas.proyectofinal.Controller;
 import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 import com.jugueterialuquitas.proyectofinal.Model.*;
 import com.jugueterialuquitas.proyectofinal.Service.ProductoService;
+import com.jugueterialuquitas.proyectofinal.Service.ProductoImagenService;
 
 @RestController
 @RequestMapping("/api/productos")
 public class ProductoRestController {
     private final ProductoService s;
+    private final ProductoImagenService imagenService;
 
-    public ProductoRestController(ProductoService s) {
+    public ProductoRestController(ProductoService s, ProductoImagenService imagenService) {
         this.s = s;
+        this.imagenService = imagenService;
+    }
+
+    @PostMapping(value = "/imagen", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> subirImagen(@RequestParam("archivo") MultipartFile archivo) {
+        try {
+            return ResponseEntity.ok(Map.of("imagenUrl", imagenService.guardar(archivo)));
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).body(e.getReason());
+        }
     }
 
     public record ProductoResumen(Integer idProducto, String nombreJuguete, String descripcionPedagogica,

@@ -22,8 +22,10 @@ import com.jugueterialuquitas.proyectofinal.Repository.ProductoRepository;
 @ExtendWith(MockitoExtension.class)
 class ProductoServiceTest {
 
-    @Mock ProductoRepository productoRepository;
-    @Mock CategoriaRepository categoriaRepository;
+    @Mock
+    ProductoRepository productoRepository;
+    @Mock
+    CategoriaRepository categoriaRepository;
 
     private ProductoService service;
     private Categoria categoria;
@@ -79,6 +81,17 @@ class ProductoServiceTest {
         Producto p = producto("   ", null);
         p.setCategoria(categoria);
         assertThrows(IllegalArgumentException.class, () -> service.guardar(p));
+        verifyNoInteractions(categoriaRepository, productoRepository);
+    }
+
+    @Test
+    void guardarRechazaPrecioCero() {
+        Producto p = producto("Bloques", null);
+        p.setPrecio(new BigDecimal("0.00"));
+        p.setCategoria(categoria);
+
+        assertEquals("El precio debe ser mayor que cero.",
+                assertThrows(IllegalArgumentException.class, () -> service.guardar(p)).getMessage());
         verifyNoInteractions(categoriaRepository, productoRepository);
     }
 

@@ -3,6 +3,11 @@ package com.jugueterialuquitas.proyectofinal.Config;
 import org.springframework.context.annotation.*;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.List;
 import org.springframework.security.authentication.*;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -45,16 +50,35 @@ public class SecurityConfig {
     }
 
     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of("http://localhost:4200", "http://localhost:3000"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration
+                .setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, HttpHeaders.ACCEPT));
+        configuration.setExposedHeaders(List.of(HttpHeaders.LOCATION));
+        configuration.setAllowCredentials(false);
+        configuration.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", configuration);
+        return source;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         LoginUrlAuthenticationEntryPoint webLoginEntryPoint = new LoginUrlAuthenticationEntryPoint("/login");
         AccessDeniedHandlerImpl webAccessDeniedHandler = new AccessDeniedHandlerImpl();
 
         http.authenticationProvider(authenticationProvider())
+                .cors(c -> c.configurationSource(corsConfigurationSource()))
                 .csrf(c -> c.disable())
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/", "/productos", "/contactos", "/login", "/registrar", "/css/**",
-                                "/js/**", "/images/**", "/api/auth/login", "/api/auth/registro", "/error")
+                                "/js/**", "/images/**", "/api/auth/login", "/api/auth/registro",
+                                "/api/contactos", "/error")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/productos/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categorias/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/categorias/**", "/api/productos/**")
@@ -64,9 +88,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/categorias/**", "/api/productos/**")
                         .hasRole("ADMINISTRADOR")
                         // Los datos personales de clientes son consultables solo por ADMINISTRADOR.
-                        // Evita que un CLIENTE pruebe IDs ajenos (o incluso su propio ID) en este endpoint.
-                        .requestMatchers(HttpMethod.GET, "/api/clientes/**").hasRole("ADMINISTRADOR")
-                        // Los clientes pueden consultar y crear pedidos propios; PedidoService valida la propiedad.
+                        // Evita que un CLIENTE pruebe IDs ajenos (o incluso su propio ID) en este
+                        // endpoint.
+                        .requestMatchers(HttpMethod.GET, "/api/clientes", "/api/clientes/**").hasRole("ADMINISTRADOR")
+                        // Los clientes pueden consultar y crear pedidos propios; PedidoService valida
+                        // la propiedad.
                         .requestMatchers("/api/pedidos/**").authenticated()
                         .requestMatchers("/api/comprobantes/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMINISTRADOR")

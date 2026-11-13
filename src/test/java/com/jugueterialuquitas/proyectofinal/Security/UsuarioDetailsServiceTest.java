@@ -18,7 +18,8 @@ import com.jugueterialuquitas.proyectofinal.Repository.UsuarioRepository;
 @ExtendWith(MockitoExtension.class)
 class UsuarioDetailsServiceTest {
 
-    @Mock UsuarioRepository repository;
+    @Mock
+    UsuarioRepository repository;
     private UsuarioDetailsService service;
 
     @BeforeEach

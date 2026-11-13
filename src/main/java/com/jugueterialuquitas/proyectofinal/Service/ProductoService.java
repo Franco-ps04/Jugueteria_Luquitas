@@ -36,8 +36,8 @@ public class ProductoService {
             throw new IllegalArgumentException("El nombre del producto es obligatorio.");
         if (p.getDescripcionPedagogica() == null || p.getDescripcionPedagogica().isBlank())
             throw new IllegalArgumentException("La descripción del producto es obligatoria.");
-        if (p.getPrecio() == null || p.getPrecio().signum() < 0)
-            throw new IllegalArgumentException("El precio debe ser un número igual o mayor que cero.");
+        if (p.getPrecio() == null || p.getPrecio().signum() <= 0)
+            throw new IllegalArgumentException("El precio debe ser mayor que cero.");
         if (p.getStockActual() == null || p.getStockActual() < 0)
             throw new IllegalArgumentException("El stock debe ser igual o mayor que cero.");
         if (p.getCategoria() == null || p.getCategoria().getIdCategoria() == null)
@@ -55,7 +55,7 @@ public class ProductoService {
         return productoRepository.save(p);
     }
 
-    /** Actualiza únicamente la relación entre un producto existente y una categoría existente. */
+    /* Actualiza únicamente la relación entre un producto existente y una categoría existente. */
     @Transactional
     public Producto cambiarCategoria(Integer idProducto, Integer idCategoria) {
         Producto producto = productoRepository.findById(idProducto)
