@@ -4,6 +4,7 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
+/uploads/
 
 ### STS ###
 .apt_generated
@@ -16,6 +17,13 @@ build/
 bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
+
+# Variables y secretos locales
+.env
+.env.*
+
+#Prueba unitarias bd
+src/test/resources/application.properties
 
 ### IntelliJ IDEA ###
 .idea

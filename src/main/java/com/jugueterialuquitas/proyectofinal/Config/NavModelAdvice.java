@@ -1,47 +1,49 @@
 package com.jugueterialuquitas.proyectofinal.Config;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.*;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ModelAttribute;
-
-/* import com.jugueterialuquitas.proyectofinal.Model.Cliente; */
-import com.jugueterialuquitas.proyectofinal.Repository.ClienteRepository;
+import org.springframework.web.bind.annotation.*;
+import com.jugueterialuquitas.proyectofinal.Repository.*;
 
 @ControllerAdvice
 public class NavModelAdvice {
+    private final ClienteRepository clientes;
+    private final AdministradorRepository admins;
 
-    private final ClienteRepository clienteRepository;
+    public NavModelAdvice(ClienteRepository c, AdministradorRepository a) {
+        clientes = c;
+        admins = a;
+    }
 
-    public NavModelAdvice(ClienteRepository clienteRepository) {
-        this.clienteRepository = clienteRepository;
+    private Authentication auth() {
+        return SecurityContextHolder.getContext().getAuthentication();
     }
 
     @ModelAttribute("usuarioAutenticado")
-    public boolean usuarioAutenticado() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        return authentication != null
-                && authentication.isAuthenticated()
-                && !(authentication instanceof AnonymousAuthenticationToken);
+    public boolean autenticado() {
+        var a = auth();
+        return a != null && a.isAuthenticated() && !(a instanceof AnonymousAuthenticationToken);
     }
 
     @ModelAttribute("usuarioActual")
-    public String usuarioActual() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication != null
-                && authentication.isAuthenticated()
-                && !(authentication instanceof AnonymousAuthenticationToken)) {
-
-            String correo = authentication.getName();
-
-            return clienteRepository.findByUsuario_CorreoElectronico(correo)
-                    .map(cliente -> cliente.getNombre())
-                    .filter(nombre -> nombre != null && !nombre.isBlank())
-                    .orElse(correo);
+    public String actual() {
+        var a = auth();
+        if (a != null && a.isAuthenticated() && !(a instanceof AnonymousAuthenticationToken)) {
+            String correo = a.getName();
+            return clientes.findByUsuario_CorreoElectronico(correo).map(x -> x.getNombre())
+                    .or(() -> admins.findByUsuario_CorreoElectronico(correo).map(x -> x.getNombre()))
+                    .filter(x -> x != null && !x.isBlank()).orElse(correo);
         }
+        return "";
+    }
+
+    @ModelAttribute("usuarioRol")
+    public String rol() {
+        var a = auth();
+        if (a != null && a.isAuthenticated() && !(a instanceof AnonymousAuthenticationToken))
+            return a.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(x -> x.startsWith("ROLE_"))
+                    .map(x -> x.substring(5)).findFirst().orElse("");
         return "";
     }
 }
