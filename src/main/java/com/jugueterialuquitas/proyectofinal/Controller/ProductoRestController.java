@@ -66,19 +66,12 @@ public class ProductoRestController {
 
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizar(@PathVariable(value = "id") Integer id, @RequestBody Producto d) {
-        Producto p = s.buscarPorId(id);
-        if (p == null)
-            return ResponseEntity.notFound().build();
-        p.setNombreJuguete(d.getNombreJuguete());
-        p.setDescripcionPedagogica(d.getDescripcionPedagogica());
-        p.setPrecio(d.getPrecio());
-        p.setStockActual(d.getStockActual());
-        p.setImagenUrl(d.getImagenUrl());
-        p.setCategoria(d.getCategoria());
         try {
-            return ResponseEntity.ok(r(s.guardar(p)));
+            return ResponseEntity.ok(r(s.actualizar(id, d)));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).body(e.getReason());
         }
     }
 

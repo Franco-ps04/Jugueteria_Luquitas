@@ -18,6 +18,8 @@ import org.springframework.security.authentication.AuthenticationServiceExceptio
 
 import com.jugueterialuquitas.proyectofinal.Model.Usuario;
 import com.jugueterialuquitas.proyectofinal.Repository.UsuarioRepository;
+import com.jugueterialuquitas.proyectofinal.Repository.ClienteRepository;
+/* import com.jugueterialuquitas.proyectofinal.Repository.ClienteRepository; */
 import com.jugueterialuquitas.proyectofinal.Security.JwtService;
 import com.jugueterialuquitas.proyectofinal.Service.UsuarioService;
 
@@ -26,6 +28,7 @@ class AuthControllerTest {
 
     @Mock AuthenticationManager authenticationManager;
     @Mock UsuarioRepository usuarioRepository;
+    @Mock ClienteRepository clienteRepository;
     @Mock UsuarioService usuarioService;
     @Mock JwtService jwtService;
 
@@ -33,7 +36,7 @@ class AuthControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new AuthController(authenticationManager, usuarioRepository, usuarioService, jwtService);
+        controller = new AuthController(authenticationManager, usuarioRepository, clienteRepository, usuarioService, jwtService);
     }
 
     @Test
@@ -69,6 +72,7 @@ class AuthControllerTest {
         assertNotNull(body);
         assertEquals("jwt-prueba", body.token());
         assertEquals("CLIENTE", body.rol());
+        assertEquals("Cliente", body.nombreCompleto());
     }
 
     @Test

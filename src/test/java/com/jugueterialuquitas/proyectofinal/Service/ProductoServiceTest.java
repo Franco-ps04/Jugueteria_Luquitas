@@ -73,6 +73,7 @@ class ProductoServiceTest {
         assertEquals("Bloques", saved.getNombreJuguete());
         assertEquals("Descripción", saved.getDescripcionPedagogica());
         assertEquals("imagen.jpg", saved.getImagenUrl());
+        assertEquals(0, saved.getStockActual(), "El stock inicial se administra desde Inventario.");
         verify(productoRepository).save(p);
     }
 
@@ -105,11 +106,28 @@ class ProductoServiceTest {
     }
 
     @Test
+    void actualizarConservaStockAunqueElRequestIncluyaOtroValor() {
+        Producto existente = producto("Bloques", 10);
+        existente.setStockActual(7);
+        Producto datos = producto("Bloques edición", 10);
+        datos.setStockActual(999);
+        datos.setCategoria(categoria);
+        when(productoRepository.findByIdForUpdate(10)).thenReturn(Optional.of(existente));
+        when(categoriaRepository.findById(1)).thenReturn(Optional.of(categoria));
+        when(productoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        Producto result = service.actualizar(10, datos);
+
+        assertEquals(7, result.getStockActual());
+        assertEquals("Bloques edición", result.getNombreJuguete());
+    }
+
+    @Test
     void cambiarCategoriaActualizaRelacion() {
         Producto p = producto("Bloques", 10);
         Categoria nueva = new Categoria("Mesa", "Juegos de mesa");
         nueva.setIdCategoria(2);
-        when(productoRepository.findById(10)).thenReturn(Optional.of(p));
+        when(productoRepository.findByIdForUpdate(10)).thenReturn(Optional.of(p));
         when(categoriaRepository.findById(2)).thenReturn(Optional.of(nueva));
         when(productoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -121,7 +139,7 @@ class ProductoServiceTest {
 
     @Test
     void cambiarCategoriaRechazaProductoInexistente() {
-        when(productoRepository.findById(99)).thenReturn(Optional.empty());
+        when(productoRepository.findByIdForUpdate(99)).thenReturn(Optional.empty());
         assertEquals(404, assertThrows(org.springframework.web.server.ResponseStatusException.class,
                 () -> service.cambiarCategoria(99, 2)).getStatusCode().value());
     }

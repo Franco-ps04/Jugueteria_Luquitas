@@ -91,10 +91,23 @@ public class SecurityConfig {
                         // Evita que un CLIENTE pruebe IDs ajenos (o incluso su propio ID) en este
                         // endpoint.
                         .requestMatchers(HttpMethod.GET, "/api/clientes", "/api/clientes/**").hasRole("ADMINISTRADOR")
+                        // Inventario, entradas, ajustes e historial de Kardex son operaciones administrativas.
+                        .requestMatchers("/api/inventario", "/api/inventario/**").hasRole("ADMINISTRADOR")
+                        // Las consultas generales, ventas y cambios de estado son administrativos.
+                        .requestMatchers(HttpMethod.GET, "/api/pedidos/admin", "/api/pedidos/ventas")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/estado", "/api/pedidos/*/confirmar-retiro")
+                        .hasRole("ADMINISTRADOR")
                         // Los clientes pueden consultar y crear pedidos propios; PedidoService valida
-                        // la propiedad.
+                        // la propiedad de cada pedido.
                         .requestMatchers("/api/pedidos/**").authenticated()
-                        .requestMatchers("/api/comprobantes/**").hasRole("ADMINISTRADOR")
+                        // Confirmación de efectivo y consultas administrativas de pagos.
+                        .requestMatchers(HttpMethod.GET, "/api/pagos/admin").hasRole("ADMINISTRADOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/pagos/*/confirmar-efectivo").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/pagos/**").authenticated()
+                        // Los clientes consultan solo sus comprobantes; el servicio valida la propiedad.
+                        .requestMatchers(HttpMethod.GET, "/api/comprobantes/admin").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/comprobantes/**").authenticated()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMINISTRADOR")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e

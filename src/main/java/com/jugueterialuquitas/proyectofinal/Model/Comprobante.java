@@ -23,11 +23,15 @@ public class Comprobante {
     private LocalDateTime fechaEmision;
     @Column(name = "metodo_pago", nullable = false, length = 30)
     private String metodoPago;
+    @Column(name = "estado_comprobante", nullable = false, length = 20)
+    private String estadoComprobante = "EMITIDO";
 
     @PrePersist
     protected void onCreate() {
         if (fechaEmision == null)
             fechaEmision = LocalDateTime.now();
+        if (estadoComprobante == null || estadoComprobante.isBlank())
+            estadoComprobante = "EMITIDO";
     }
 
     public Integer getId() {
@@ -84,5 +88,13 @@ public class Comprobante {
 
     public void setMetodoPago(String v) {
         metodoPago = v;
+    }
+
+    public String getEstadoComprobante() {
+        return estadoComprobante;
+    }
+
+    public void setEstadoComprobante(String v) {
+        estadoComprobante = v;
     }
 }

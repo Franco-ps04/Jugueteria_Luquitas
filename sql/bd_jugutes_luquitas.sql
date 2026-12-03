@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS juguetes_luquitas;
 USE juguetes_luquitas;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS t_comprobante, t_contacto, t_detalle_movimiento, t_movimiento_inventario, t_detalle_pedido, t_pedido, t_detalle_carrito, t_carrito, t_producto, t_categoria, t_administrador, t_cliente, t_tipo_documento, t_usuario;
+DROP TABLE IF EXISTS t_pago, t_comprobante, t_contacto, t_detalle_movimiento, t_movimiento_inventario, t_detalle_pedido, t_pedido, t_detalle_carrito, t_carrito, t_producto, t_categoria, t_administrador, t_cliente, t_tipo_documento, t_usuario;
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE t_usuario (
@@ -89,6 +89,9 @@ CREATE TABLE t_pedido (
   subtotal DECIMAL(10,2) NOT NULL DEFAULT 0,
   igv DECIMAL(10,2) NOT NULL DEFAULT 0,
   total DECIMAL(10,2) NOT NULL DEFAULT 0,
+  modalidad_entrega VARCHAR(20) NOT NULL DEFAULT 'RECOJO_TIENDA',
+  fecha_listo_recojo DATETIME NULL,
+  fecha_entrega DATETIME NULL,
   CONSTRAINT fk_pedido_cliente FOREIGN KEY (id_cliente) REFERENCES t_cliente(id_cliente) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -149,7 +152,32 @@ CREATE TABLE t_comprobante (
   numero VARCHAR(20) NOT NULL,
   fecha_emision DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   metodo_pago VARCHAR(30) NOT NULL,
+  estado_comprobante VARCHAR(20) NOT NULL DEFAULT 'EMITIDO',
   CONSTRAINT fk_comprobante_pedido FOREIGN KEY (id_pedido) REFERENCES t_pedido(id_pedido) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE t_pago (
+  id_pago INT AUTO_INCREMENT PRIMARY KEY,
+  id_pedido INT NOT NULL UNIQUE,
+  metodo_pago VARCHAR(20) NOT NULL,
+  estado_pago VARCHAR(20) NOT NULL,
+  monto DECIMAL(10,2) NOT NULL,
+  celular VARCHAR(9) NULL,
+  referencia VARCHAR(60) NOT NULL UNIQUE,
+  tipo_comprobante VARCHAR(20) NOT NULL,
+  fecha_solicitud DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_confirmacion DATETIME NULL,
+  monto_recibido DECIMAL(10,2) NULL,
+  vuelto DECIMAL(10,2) NULL,
+  id_administrador_confirmacion INT NULL,
+  CONSTRAINT chk_pago_metodo CHECK (metodo_pago IN ('YAPE','PLIN','EFECTIVO')),
+  CONSTRAINT chk_pago_estado CHECK (estado_pago IN ('PENDIENTE','APROBADO','RECHAZADO','ANULADO')),
+  CONSTRAINT chk_pago_monto CHECK (monto > 0),
+  CONSTRAINT chk_pago_tipo_comprobante CHECK (tipo_comprobante IN ('BOLETA','FACTURA')),
+  CONSTRAINT chk_pago_recibido CHECK (monto_recibido IS NULL OR monto_recibido >= 0),
+  CONSTRAINT chk_pago_vuelto CHECK (vuelto IS NULL OR vuelto >= 0),
+  CONSTRAINT fk_pago_pedido FOREIGN KEY (id_pedido) REFERENCES t_pedido(id_pedido) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_pago_admin_confirmacion FOREIGN KEY (id_administrador_confirmacion) REFERENCES t_administrador(id_administrador) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Catálogo inicial solicitado: DNI, RUC10, RUC20 y CE.
@@ -158,7 +186,3 @@ INSERT INTO t_tipo_documento (nombre, abreviatura, longitud_min, longitud_max, a
 ('RUC 10 - Persona natural','RUC10',11,11,TRUE),
 ('RUC 20 - Persona jurídica','RUC20',11,11,TRUE),
 ('Carnet de Extranjería','CE',9,9,TRUE);
-
-
-
-

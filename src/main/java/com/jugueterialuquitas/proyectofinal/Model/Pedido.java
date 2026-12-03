@@ -24,6 +24,12 @@ public class Pedido {
     private BigDecimal igv = BigDecimal.ZERO;
     @Column(name = "total", nullable = false, precision = 10, scale = 2)
     private BigDecimal total = BigDecimal.ZERO;
+    @Column(name = "modalidad_entrega", nullable = false, length = 20)
+    private String modalidadEntrega = "RECOJO_TIENDA";
+    @Column(name = "fecha_listo_recojo")
+    private LocalDateTime fechaListoRecojo;
+    @Column(name = "fecha_entrega")
+    private LocalDateTime fechaEntrega;
 
     @PrePersist
     protected void onCreate() {
@@ -86,4 +92,11 @@ public class Pedido {
     public void setTotal(BigDecimal v) {
         total = v;
     }
+
+    public String getModalidadEntrega() { return modalidadEntrega; }
+    public void setModalidadEntrega(String v) { modalidadEntrega = v; }
+    public LocalDateTime getFechaListoRecojo() { return fechaListoRecojo; }
+    public void setFechaListoRecojo(LocalDateTime v) { fechaListoRecojo = v; }
+    public LocalDateTime getFechaEntrega() { return fechaEntrega; }
+    public void setFechaEntrega(LocalDateTime v) { fechaEntrega = v; }
 }

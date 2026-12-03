@@ -8,11 +8,6 @@ import com.jugueterialuquitas.proyectofinal.Model.Categoria;
 import com.jugueterialuquitas.proyectofinal.Model.Producto;
 import com.jugueterialuquitas.proyectofinal.Service.ProductoService;
 
-/**
- * Actualización de una relación: cambia la categoría de un producto existente.
- * Se usa PUT (y no PATCH) porque SecurityConfig ya protege PUT /api/productos/** con rol ADMINISTRADOR.
- */
-
 @RestController
 @RequestMapping("/api/productos")
 public class ProductoCategoriaRestController {
